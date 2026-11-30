@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tori studio</title>
+<title>Tori Studios</title>
 <link rel="stylesheet" href="/styles.css">
 <style>
 body { background: var(--mist); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -33,6 +33,13 @@ video { width: 100%; border-radius: 16px; background: var(--navy); aspect-ratio:
 .lib { display: grid; gap: 8px; margin-top: 10px; }
 .lib button { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; }
 .lib small { color: var(--ink-2); }
+.ringbox { background: var(--navy); color: #fff; border-radius: 20px; padding: 18px 20px; margin: 0 0 22px; display: grid; gap: 10px; }
+.ringbox b { font-family: var(--display); font-size: 22px; display: block; }
+.ringbox .err { margin: 0; min-height: 0; }
+@media (max-width: 720px) { nav { max-width: none; flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 14px 16px; gap: 4px; } nav .logo { margin: 0 12px 0 0; } nav a.nv { padding: 8px 12px; } main { flex: 1 1 100%; padding: 22px 18px; } }
+.ringbox span { color: #C9C6F0; font-size: 14px; }
+.rrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.rrow input { flex: 1 1 220px; border: none; height: 50px; }
 .bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--leaf); transition: width .5s; }
 </style>
@@ -40,14 +47,19 @@ video { width: 100%; border-radius: 16px; background: var(--navy); aspect-ratio:
 <body>
 <div class="wrap">
 <nav>
-<a class="logo" href="/">tori<b>.</b> <small>studio</small></a>
-<a class="nv on" href="/studio">Make an episode</a>
-<a class="nv" href="/dashboard">Dashboard</a>
-<a class="nv" href="/">Kids' app</a>
+<a class="logo" href="/">tori<b>.</b> <small>studios</small></a>
+<a class="nv" href="/">Dashboard</a>
+<a class="nv on" href="/studio">Tori Studios</a>
+<a class="nv" href="/kids">Kids</a>
 </nav>
 <main>
-<h1>Make an episode</h1>
-<p class="lead">Paste your lesson. Tori writes the story, voices it in the child's language and films it. The same episode plays on the web and over a phone call.</p>
+<h1>Tori Studios</h1>
+<p class="lead">Want your pupils to master a skill? Paste your lesson. Tori writes the story, voices it in their language and films it. It lands in your kids' app under "From your teacher", and plays over a phone call too.</p>
+<div class="ringbox">
+<div><b>Ring a judge's phone</b><span>The full Tori call: pick a language, pick a subject, say a topic, get called back with the story.</span></div>
+<div class="rrow"><input id="judge" placeholder="+234 801 234 5678" inputmode="tel" aria-label="Phone number to ring"><button class="btn sun" id="callJudge">Call now</button></div>
+<p class="err" id="judgeMsg" style="color:#C9C6F0"></p>
+</div>
 <div class="cols">
 <div class="card form">
 <div class="g2">
@@ -57,12 +69,12 @@ video { width: 100%; border-radius: 16px; background: var(--navy); aspect-ratio:
 <div><label for="topic">Topic</label><input id="topic" placeholder="Subtraction with money"></div>
 </div>
 <div><label for="note">Lesson note (optional)</label><textarea id="note" placeholder="Pupils should subtract amounts up to ₦1,000 and give correct change."></textarea></div>
-<button class="btn" id="go">Generate episode</button>
+<button class="btn" id="go">Make the video</button>
 <div class="bar"><i id="bar"></i></div>
 <div id="msg" style="color:var(--ink-2);font-size:14px"></div>
 <p class="err" id="err"></p>
 <div>
-<label>Episode library</label>
+<label>Your videos</label>
 <div class="lib" id="lib"></div>
 </div>
 </div>
@@ -156,6 +168,11 @@ $('#ring').onclick = async () => {
   $('#ringMsg').textContent = '';
   try { await api('/api/call/episode', { method: 'POST', body: { phone: $('#phone').value, episodeId: current.id } }); $('#ringMsg').style.color = 'var(--leaf-ink)'; $('#ringMsg').textContent = 'Ringing now.'; }
   catch (e) { $('#ringMsg').style.color = ''; $('#ringMsg').textContent = e.message; }
+};
+$('#callJudge').onclick = async () => {
+  $('#judgeMsg').textContent = '';
+  try { await api('/api/call', { method: 'POST', body: { phone: $('#judge').value } }); $('#judgeMsg').textContent = 'Ringing. Pick a language, pick a subject, then say what you want to learn.'; }
+  catch (e) { $('#judgeMsg').textContent = e.message; }
 };
 lib();
 </script>

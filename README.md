@@ -14,13 +14,13 @@ Built for the 10Alytics Global Data Hackathon 2026 (education, SDG 4).
 
 | Part | What it does | Powered by |
 |---|---|---|
-| Kids' app `/` | Pick a language and subject, type or **speak** a topic, watch the episode, answer, earn stars | Spitch speech-to-text |
+| Dashboard `/` | The front door: Tori, the way in for kids and for teachers, and live insights | Server-sent events |
+| Kids' app `/kids` | Pick a language and subject, type or **speak** a topic, watch the episode, answer, earn stars | Spitch speech-to-text |
 | Episode engine | Story, dialogue, questions, misconceptions and illustrated scene backgrounds | Groq API |
 | Voices | Every line voiced per character in the episode language | Spitch text-to-speech |
 | Video | Each line is rendered as a frame (background, cast and caption) with a camera push, then joined into MP4 segments with ffmpeg | resvg + ffmpeg |
 | Phone calls | Language menu, subject menu, "say what you want to learn", call back with the episode, keypad answers | Infobip IVR + Spitch |
-| Teacher studio `/studio` | Paste a lesson note and get an episode, script with English meaning, and "ring a phone" | |
-| Dashboard `/dashboard` | Live demand, gaps by skill, top misconception, languages and a live feed. All numbers come from real usage. | Server-sent events |
+| Tori Studios `/studio` | Teachers turn a lesson note into a video for their pupils (shows in the kids' app as "From your teacher"), read the script, ring a judge's phone | |
 
 The four characters are drawn in code (`server/characters.js`), so they look the same in every episode. The AI writer only chooses who is in a scene, their mood and the background.
 
@@ -63,7 +63,7 @@ Call 1 (child asks)                   Call 2 (Tori calls back, ~2 min later)
 
 Ways to start a call:
 
-1. **"Call me"** on the kids' app, or **"Ring a judge's phone"** on the dashboard. Tori dials out. On an Infobip **trial** account this only rings the number you verified at sign-up.
+1. **"Call me"** on the kids' app, or **"Ring a judge's phone"** in Tori Studios. Tori dials out. On an Infobip **trial** account this only rings the number you verified at sign-up.
 2. **Inbound:** buy an Infobip voice number, then in Channels and Numbers set the number's action to **Forward to IVR** with the `tori-...` scenario (it's created the first time Tori dials out, or set `IB_SCENARIO_ID`).
 3. **Studio "Ring":** plays a ready episode straight to a phone. This is the fastest live demo.
 

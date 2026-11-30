@@ -41,10 +41,18 @@ $('#starCount').textContent = state.stars;
 async function loadLibrary() {
   try {
     const list = await api('/api/episodes');
-    const lib = $('#lib');
+    const teacher = list.filter((e) => e.channel === 'studio');
+    const kids = list.filter((e) => e.channel !== 'studio');
+    $('#fromTeacher').classList.toggle('hidden', !teacher.length);
+    fill($('#libT'), teacher.slice(0, 6));
+    fill($('#lib'), kids.slice(0, 6));
+  } catch {}
+}
+function fill(lib, list) {
+  {
     lib.innerHTML = '';
     if (!list.length) { lib.innerHTML = '<p class="sub" style="grid-column:1/-1;font-size:15px">Be the first! Make a story and it shows up here.</p>'; return; }
-    for (const e of list.slice(0, 6)) {
+    for (const e of list) {
       const a = document.createElement('a');
       a.href = '#' + e.id;
       a.innerHTML = `<video src="${e.poster}#t=1" muted preload="metadata"></video><div><b></b><small></small></div>`;
@@ -52,7 +60,7 @@ async function loadLibrary() {
       a.querySelector('small').textContent = `${e.subjectName} · ${e.languageName}`;
       lib.appendChild(a);
     }
-  } catch {}
+  }
 }
 
 // Voice input: record, send to Spitch speech-to-text in the chosen language.
