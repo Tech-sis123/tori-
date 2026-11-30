@@ -15,14 +15,14 @@ Built for the 10Alytics Global Data Hackathon 2026 (education, SDG 4).
 | Part | What it does | Powered by |
 |---|---|---|
 | Kids' app `/` | Pick a language and subject, type or **speak** a topic, watch the episode, answer, earn stars | Spitch speech-to-text |
-| Episode engine | Story, dialogue, questions, misconceptions and illustrated scene backgrounds | Claude API |
+| Episode engine | Story, dialogue, questions, misconceptions and illustrated scene backgrounds | Groq API |
 | Voices | Every line voiced per character in the episode language | Spitch text-to-speech |
 | Video | Each line is rendered as a frame (background, cast and caption) with a camera push, then joined into MP4 segments with ffmpeg | resvg + ffmpeg |
 | Phone calls | Language menu, subject menu, "say what you want to learn", call back with the episode, keypad answers | Infobip IVR + Spitch |
 | Teacher studio `/studio` | Paste a lesson note and get an episode, script with English meaning, and "ring a phone" | |
 | Dashboard `/dashboard` | Live demand, gaps by skill, top misconception, languages and a live feed. All numbers come from real usage. | Server-sent events |
 
-The four characters are drawn in code (`server/characters.js`), so they look the same in every episode. Claude only chooses who is in a scene, their mood and the background.
+The four characters are drawn in code (`server/characters.js`), so they look the same in every episode. The AI writer only chooses who is in a scene, their mood and the background.
 
 ## Run it
 
@@ -38,7 +38,7 @@ With no keys it still runs. It uses `assets/sample-episode.json` and silent audi
 
 ### Keys
 
-- `ANTHROPIC_API_KEY`: Claude writes the episodes.
+- `GROQ_API_KEY`: from console.groq.com. Groq writes the episodes (default model `openai/gpt-oss-120b`, change with `GROQ_MODEL`).
 - `SPITCH_API_KEY`: from spitch.app. Handles all voices and transcription in en/yo/ig/ha.
 - `IB_BASE_URL`, `IB_API_KEY`, `IB_FROM`: Infobip voice. The same account as Tapnod works.
 - `PUBLIC_URL`: the public https address of this server. Infobip fetches audio and posts call steps here.
@@ -73,7 +73,7 @@ The whole call is driven by one looping Infobip scenario. Each turn asks `/api/i
 
 ## Data the dashboard uses
 
-Every request and answer is stored in `data/db.json` as an event: channel, language, subject, skill, the option picked, right or wrong, and the misconception Claude attached to that wrong option. Nothing on the dashboard is pre-filled.
+Every request and answer is stored in `data/db.json` as an event: channel, language, subject, skill, the option picked, right or wrong, and the misconception the AI attached to that wrong option. Nothing on the dashboard is pre-filled.
 
 ## Project layout
 

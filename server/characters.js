@@ -1,5 +1,5 @@
-// Tori's fixed cast, drawn in code so they look the SAME in every episode, whatever Claude writes.
-// Claude only chooses who is on screen, where they stand and how they feel. Backgrounds are Claude's.
+// Tori's fixed cast, drawn in code so they look the SAME in every episode, whatever the AI writes.
+// The AI writer only chooses who is on screen, where they stand and how they feel. Backgrounds are the AI's.
 //
 // Each character is drawn standing on the ground line (y = 640 on a 1280x720 frame) and centred on x.
 

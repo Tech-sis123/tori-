@@ -30,7 +30,7 @@ async function durationOf(file) {
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// Keep only drawing elements from Claude's background SVG. No scripts, links, external images.
+// Keep only drawing elements from the AI's background SVG. No scripts, links, external images.
 function cleanBackground(svg) {
   if (typeof svg !== 'string' || !/<svg[\s>]/i.test(svg)) return null;
   let s = svg

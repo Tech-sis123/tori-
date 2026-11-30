@@ -1,13 +1,57 @@
-// Claude writes the episodes: story, dialogue in the child's language, questions woven into the plot,
-// and a flat illustrated background for every scene. It returns JSON through a forced tool call,
-// so we never have to parse free text.
-const Anthropic = require('@anthropic-ai/sdk');
+// The story writer, running on Groq (OpenAI-compatible API, no SDK needed).
+// It writes the episodes: story, dialogue in the child's language, questions woven into the plot,
+// and a flat illustrated background for every scene, returned as JSON that matches a schema.
 const fs = require('fs');
 const path = require('path');
-const { ANTHROPIC_API_KEY, CLAUDE_MODEL, LANGUAGES, SUBJECTS, DATA_DIR } = require('./config');
+const { GROQ_API_KEY, GROQ_MODEL, LANGUAGES, SUBJECTS, DATA_DIR } = require('./config');
 
-const client = ANTHROPIC_API_KEY ? new Anthropic({ apiKey: ANTHROPIC_API_KEY }) : null;
-const enabled = () => Boolean(client);
+const enabled = () => Boolean(GROQ_API_KEY);
+
+// One chat call that must come back as JSON matching `schema`.
+// First try Groq's structured outputs; if the model or request refuses, fall back to plain JSON mode.
+async function chatJson({ system, user, schema, name, maxTokens = 16000 }) {
+  if (!GROQ_API_KEY) throw new Error('Story writing needs GROQ_API_KEY in .env');
+  const base = {
+    model: GROQ_MODEL,
+    temperature: 0.8,
+    max_completion_tokens: maxTokens,
+    messages: [
+      ...(system ? [{ role: 'system', content: system }] : []),
+      { role: 'user', content: user },
+    ],
+  };
+  if (/gpt-oss/.test(GROQ_MODEL)) base.reasoning_effort = 'low';
+  const attempts = [
+    { ...base, response_format: { type: 'json_schema', json_schema: { name, schema, strict: false } } },
+    {
+      ...base,
+      messages: [...base.messages.slice(0, -1), { role: 'user', content: `${user}\n\nReply with ONLY one JSON object that matches this JSON Schema:\n${JSON.stringify(schema)}` }],
+      response_format: { type: 'json_object' },
+    },
+  ];
+  let lastErr;
+  for (const body of attempts) {
+    for (let tries = 0; tries < 2; tries++) {
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(180000),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 429) { await new Promise((r) => setTimeout(r, 4000)); throw new Error('Groq rate limit, retrying'); }
+        if (!res.ok) throw new Error(`Groq ${res.status}: ${(data.error && data.error.message) || 'request failed'}`);
+        const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        return JSON.parse(String(text).replace(/^```(?:json)?\s*|\s*```$/g, ''));
+      } catch (e) {
+        lastErr = e;
+        if (/Groq 4(0[01]|04)/.test(e.message) && !/json|schema|response_format/i.test(e.message)) throw e;
+      }
+    }
+  }
+  throw lastErr;
+}
 
 const LINE = {
   type: 'object',
@@ -20,10 +64,7 @@ const LINE = {
   required: ['speaker', 'mood', 'text', 'text_en'],
 };
 
-const EPISODE_TOOL = {
-  name: 'save_episode',
-  description: 'Save the finished Tori episode.',
-  input_schema: {
+const EPISODE_SCHEMA = {
     type: 'object',
     properties: {
       title: { type: 'string', description: 'Catchy episode title in the episode language, max 6 words.' },
@@ -95,7 +136,6 @@ const EPISODE_TOOL = {
       ending: { type: 'array', minItems: 1, maxItems: 2, items: LINE },
     },
     required: ['title', 'title_en', 'topic_en', 'skill_en', 'scenes', 'questions', 'ending'],
-  },
 };
 
 function systemPrompt() {
@@ -128,7 +168,6 @@ BACKGROUND SVG RULES (one per scene)
 }
 
 async function generateEpisode({ language = 'en', subject = 'math', topic = '', age = '6-9', note = '' }) {
-  if (!client) throw new Error('Story writing needs ANTHROPIC_API_KEY in .env');
   const lang = LANGUAGES[language] || LANGUAGES.en;
   const subj = SUBJECTS[subject] || SUBJECTS.math;
   const ask = [
@@ -137,20 +176,10 @@ async function generateEpisode({ language = 'en', subject = 'math', topic = '', 
     `Age group: ${age}.`,
     topic ? `What the child asked to learn (may be in ${lang.name}, may be messy speech-to-text): "${String(topic).slice(0, 300)}"` : 'The child did not name a topic: pick a fun, useful one in this subject.',
     note ? `Teacher's lesson note: "${String(note).slice(0, 800)}"` : '',
-    'Write the episode now and save it with the save_episode tool.',
+    'Write the episode now as one JSON object.',
   ].filter(Boolean).join('\n');
 
-  const res = await client.messages.create({
-    model: CLAUDE_MODEL,
-    max_tokens: 16000,
-    system: systemPrompt(),
-    tools: [EPISODE_TOOL],
-    tool_choice: { type: 'tool', name: 'save_episode' },
-    messages: [{ role: 'user', content: ask }],
-  });
-  const block = (res.content || []).find((b) => b.type === 'tool_use');
-  if (!block) throw new Error('Claude did not return an episode');
-  const ep = block.input;
+  const ep = await chatJson({ system: systemPrompt(), user: ask, schema: EPISODE_SCHEMA, name: 'episode' });
   validate(ep);
   return ep;
 }
@@ -176,24 +205,16 @@ async function translatePrompts(lang, english) {
   if (lang === 'en') return english;
   const key = lang + ':' + Object.keys(english).join(',') + ':' + Object.values(english).join('|').length;
   if (promptCache[key]) return promptCache[key];
-  if (!client) return english;
-  const res = await client.messages.create({
-    model: CLAUDE_MODEL,
-    max_tokens: 4000,
-    tools: [{
-      name: 'save_translations',
-      description: 'Save translated phone prompts',
-      input_schema: { type: 'object', properties: Object.fromEntries(Object.keys(english).map((k) => [k, { type: 'string' }])), required: Object.keys(english) },
-    }],
-    tool_choice: { type: 'tool', name: 'save_translations' },
-    messages: [{
-      role: 'user',
-      content: `Translate these short phone-menu prompts for children into natural, simple, warm ${LANGUAGES[lang].name} as spoken in Nigeria, with correct orthography and tone marks. Keep digits as digits and keep {placeholders} unchanged.\n\n${JSON.stringify(english, null, 2)}`,
-    }],
+  if (!enabled()) return english;
+  const translated = await chatJson({
+    name: 'translations',
+    maxTokens: 4000,
+    schema: { type: 'object', properties: Object.fromEntries(Object.keys(english).map((k) => [k, { type: 'string' }])), required: Object.keys(english) },
+    user: `Translate these short phone-menu prompts for children into natural, simple, warm ${LANGUAGES[lang].name} as spoken in Nigeria, with correct orthography and tone marks. Keep digits as digits and keep {placeholders} unchanged. Reply as JSON with the same keys.\n\n${JSON.stringify(english, null, 2)}`,
   });
-  const block = (res.content || []).find((b) => b.type === 'tool_use');
-  const out = { ...english, ...(block ? block.input : {}) };
+  const out = { ...english, ...(translated || {}) };
   promptCache[key] = out;
+  fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(PROMPTS_FILE, JSON.stringify(promptCache, null, 2));
   return out;
 }

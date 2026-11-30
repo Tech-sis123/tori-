@@ -7,7 +7,7 @@ const config = require('./config');
 const store = require('./store');
 const episodes = require('./episodes');
 const speech = require('./speech');
-const claude = require('./claude');
+const llm = require('./llm');
 const infobip = require('./infobip');
 const callflow = require('./callflow');
 const { run } = require('./render');
@@ -29,7 +29,7 @@ app.get('/api/config', (req, res) => {
   res.json({
     languages: config.LANGUAGES,
     subjects: config.SUBJECTS,
-    features: { story: claude.enabled(), voice: speech.enabled(), calls: infobip.enabled() && Boolean(config.PUBLIC_URL) },
+    features: { story: llm.enabled(), voice: speech.enabled(), calls: infobip.enabled() && Boolean(config.PUBLIC_URL) },
   });
 });
 
@@ -169,7 +169,7 @@ app.get('/api/stats/stream', (req, res) => {
 
 app.listen(config.PORT, () => {
   console.log(`Tori is running on http://localhost:${config.PORT}`);
-  console.log(`  story (Claude): ${claude.enabled() ? 'on' : 'OFF, using the sample episode'}`);
+  console.log(`  story (Groq): ${llm.enabled() ? 'on' : 'OFF, using the sample episode'}`);
   console.log(`  voices (Spitch): ${speech.enabled() ? 'on' : 'OFF, videos will be silent'}`);
   console.log(`  calls (Infobip): ${infobip.enabled() ? (config.PUBLIC_URL ? 'on' : 'needs PUBLIC_URL') : 'off'}`);
 });

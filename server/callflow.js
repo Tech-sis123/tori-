@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const { PUBLIC_URL, MEDIA_DIR, LANGUAGES } = require('./config');
 const store = require('./store');
 const speech = require('./speech');
-const claude = require('./claude');
+const llm = require('./llm');
 const episodes = require('./episodes');
 const infobip = require('./infobip');
 
@@ -23,7 +23,7 @@ const newCid = () => 'call_' + Date.now().toString(36) + Math.random().toString(
 const LANG_KEYS = { 1: 'en', 2: 'yo', 3: 'ig', 4: 'ha' };
 const SUBJECT_KEYS = { 1: 'math', 2: 'english', 3: 'science' };
 
-// English source for every spoken prompt. Translated by Claude once per language, then voiced by Spitch.
+// English source for every spoken prompt. Translated by Groq once per language, then voiced by Spitch.
 const PROMPTS = {
   subjects: 'Press 1 for Maths. Press 2 for English. Press 3 for Science.',
   ask: 'After the beep, tell me what you want to learn today. Then wait.',
@@ -47,7 +47,7 @@ function mediaUrl(file) {
 }
 
 async function line(lang, key) {
-  const t = await claude.translatePrompts(lang, PROMPTS);
+  const t = await llm.translatePrompts(lang, PROMPTS);
   const file = await speech.tts(t[key] || PROMPTS[key], { lang, speaker: 'narrator' });
   return mediaUrl(file);
 }

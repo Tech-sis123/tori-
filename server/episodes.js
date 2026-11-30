@@ -1,4 +1,4 @@
-// The episode pipeline: Claude writes it -> Spitch voices every line -> each line becomes a shot ->
+// The episode pipeline: Groq writes it -> Spitch voices every line -> each line becomes a shot ->
 // shots are joined into video segments (and matching audio for the phone).
 //
 // Segments and the order the player (web) and the call (phone) go through them:
@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { EventEmitter } = require('events');
 const { MEDIA_DIR, LANGUAGES, SUBJECTS, ROOT } = require('./config');
-const claude = require('./claude');
+const llm = require('./llm');
 const speech = require('./speech');
 const render = require('./render');
 const store = require('./store');
@@ -104,8 +104,8 @@ async function run(ep, { note }) {
   // 1. Write
   progress(ep, 'writing', 5, 'Writing the story');
   let story;
-  if (claude.enabled()) {
-    story = await claude.generateEpisode({ language: ep.language, subject: ep.subject, topic: ep.topicAsked, age: ep.age, note });
+  if (llm.enabled()) {
+    story = await llm.generateEpisode({ language: ep.language, subject: ep.subject, topic: ep.topicAsked, age: ep.age, note });
   } else {
     story = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'sample-episode.json'), 'utf8'));
     ep.sample = true;

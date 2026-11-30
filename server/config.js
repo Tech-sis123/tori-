@@ -10,8 +10,8 @@ module.exports = {
   // The address the outside world (Infobip) uses to reach this server, e.g. https://tori.onrender.com
   PUBLIC_URL: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, ''),
 
-  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '',
-  CLAUDE_MODEL: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
+  GROQ_API_KEY: process.env.GROQ_API_KEY || '',
+  GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
 
   SPITCH_API_KEY: process.env.SPITCH_API_KEY || '',
 
@@ -24,7 +24,7 @@ module.exports = {
   FONTS_DIR: path.join(ROOT, 'assets', 'fonts'),
 };
 
-// The four demo languages. `code` is what Spitch and Claude get.
+// The four demo languages. `code` is what Spitch and Groq get.
 module.exports.LANGUAGES = {
   en: { code: 'en', name: 'English', native: 'English' },
   yo: { code: 'yo', name: 'Yoruba', native: 'Yorùbá' },
