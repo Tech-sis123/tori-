@@ -8,7 +8,7 @@ module.exports = {
   ROOT,
   PORT: Number(process.env.PORT || 3000),
   // The address the outside world (Infobip) uses to reach this server, e.g. https://tori.onrender.com
-  PUBLIC_URL: (process.env.PUBLIC_URL || '').replace(/\/+$/, ''),
+  PUBLIC_URL: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, ''),
 
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '',
   CLAUDE_MODEL: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
