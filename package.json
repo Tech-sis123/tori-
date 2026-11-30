@@ -1,0 +1,24 @@
+{
+  "name": "tori",
+  "version": "1.0.0",
+  "description": "Tori: AI-generated Nollywood-style learning episodes for kids, on the web and over a phone call",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test:video": "node scripts/test-video.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "multer": "^1.4.4",
+    "spitch": "^1.52.0"
+  }
+}

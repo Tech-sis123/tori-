@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tori studio</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+body { background: var(--mist); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.wrap { display: flex; flex-wrap: wrap; min-height: 100vh; }
+nav { flex: 1 1 220px; max-width: 240px; background: var(--navy); color: #fff; padding: 28px 18px; display: flex; flex-direction: column; gap: 6px; }
+nav .logo { color: #fff; margin-bottom: 22px; }
+nav .logo small { font-family: system-ui; font-size: 13px; font-weight: 500; color: #C9C6F0; }
+nav a.nv { color: #C9C6F0; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-size: 15px; }
+nav a.nv.on { background: var(--navy-2); color: #fff; font-weight: 600; }
+main { flex: 999 1 560px; min-width: 0; padding: 34px 36px; }
+h1 { font-family: var(--display); font-size: 34px; margin: 0; line-height: 1.1; }
+.lead { color: var(--ink-2); margin: 6px 0 24px; }
+.cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.form { flex: 1 1 340px; display: grid; gap: 14px; }
+.out { flex: 1.3 1 420px; min-width: 0; }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+select, input, textarea { width: 100%; height: 46px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; background: #fff; font-size: 15px; }
+textarea { height: 120px; padding: 12px; resize: vertical; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.btn { font-family: inherit; }
+video { width: 100%; border-radius: 16px; background: var(--navy); aspect-ratio: 16/9; display: block; }
+.segs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.script { display: grid; gap: 10px; margin-top: 8px; }
+.script div { font-family: var(--read); font-size: 16px; line-height: 1.45; }
+.script small { display: block; color: var(--ink-2); font-family: system-ui; font-size: 13px; }
+.q { background: var(--sun-bg); color: var(--sun-ink); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.lib { display: grid; gap: 8px; margin-top: 10px; }
+.lib button { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; }
+.lib small { color: var(--ink-2); }
+.bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--leaf); transition: width .5s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<a class="logo" href="/">tori<b>.</b> <small>studio</small></a>
+<a class="nv on" href="/studio">Make an episode</a>
+<a class="nv" href="/dashboard">Dashboard</a>
+<a class="nv" href="/">Kids' app</a>
+</nav>
+<main>
+<h1>Make an episode</h1>
+<p class="lead">Paste your lesson. Tori writes the story, voices it in the child's language and films it. The same episode plays on the web and over a phone call.</p>
+<div class="cols">
+<div class="card form">
+<div class="g2">
+<div><label for="lang">Language</label><select id="lang"><option value="en">English</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="ha">Hausa</option></select></div>
+<div><label for="subj">Subject</label><select id="subj"><option value="math">Maths</option><option value="english">English</option><option value="science">Science</option></select></div>
+<div><label for="age">Age</label><select id="age"><option value="6-9">6 to 9</option><option value="3-5">3 to 5</option></select></div>
+<div><label for="topic">Topic</label><input id="topic" placeholder="Subtraction with money"></div>
+</div>
+<div><label for="note">Lesson note (optional)</label><textarea id="note" placeholder="Pupils should subtract amounts up to ₦1,000 and give correct change."></textarea></div>
+<button class="btn" id="go">Generate episode</button>
+<div class="bar"><i id="bar"></i></div>
+<div id="msg" style="color:var(--ink-2);font-size:14px"></div>
+<p class="err" id="err"></p>
+<div>
+<label>Episode library</label>
+<div class="lib" id="lib"></div>
+</div>
+</div>
+<div class="out">
+<div class="card" id="result" style="display:none">
+<h2 id="title" style="font-family:var(--display);margin:0 0 4px;font-size:26px"></h2>
+<div id="meta" style="color:var(--ink-2);font-size:14px;margin-bottom:12px"></div>
+<video id="vid" controls playsinline></video>
+<div class="segs" id="segs"></div>
+<div id="qs" style="display:grid;gap:8px"></div>
+<h3 style="font-size:15px;margin:18px 0 4px">Script</h3>
+<div class="script" id="script"></div>
+<h3 style="font-size:15px;margin:18px 0 6px">Play it to a phone</h3>
+<div style="display:flex;gap:8px"><input id="phone" placeholder="+234 801 234 5678"><button class="btn" id="ring" style="min-height:46px;box-shadow:none">Ring</button></div>
+<p class="err" id="ringMsg"></p>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const api = async (u, o = {}) => { const r = await fetch(u, { headers: { 'Content-Type': 'application/json' }, ...o, body: o.body ? JSON.stringify(o.body) : undefined }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Failed'); return d; };
+let current = null;
+
+async function lib() {
+  const list = await api('/api/episodes');
+  $('#lib').innerHTML = '';
+  for (const e of list) {
+    const b = document.createElement('button');
+    b.innerHTML = '<b></b><br><small></small>';
+    b.querySelector('b').textContent = e.title;
+    b.querySelector('small').textContent = `${e.subjectName} · ${e.languageName} · ${e.channel}`;
+    b.onclick = () => showEp(e.id);
+    $('#lib').appendChild(b);
+  }
+}
+
+async function showEp(id) {
+  const ep = await api('/api/episodes/' + id);
+  current = ep;
+  $('#result').style.display = '';
+  $('#title').textContent = ep.title;
+  $('#meta').textContent = `${ep.subjectName} · ${ep.languageName} · ${ep.titleEn || ''} · skill: ${ep.skill || ''}`;
+  $('#vid').src = ep.segments.part1.video;
+  $('#segs').innerHTML = '';
+  for (const [name, s] of Object.entries(ep.segments)) {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = name;
+    b.onclick = () => { $('#vid').src = s.video; $('#vid').play(); };
+    $('#segs').appendChild(b);
+  }
+  $('#qs').innerHTML = '';
+  for (const q of ep.questions || []) {
+    const d = document.createElement('div');
+    d.className = 'q';
+    d.textContent = `Question ${q.n}: ${q.promptEn || q.prompt}  |  ` + q.options.map((o) => `${o.key}) ${o.textEn}${o.correct ? ' ✓' : ''}`).join('   ');
+    $('#qs').appendChild(d);
+  }
+  $('#script').innerHTML = '';
+  for (const [name, s] of Object.entries(ep.segments)) {
+    for (const c of s.captions) {
+      const d = document.createElement('div');
+      d.innerHTML = '<b></b> <span></span><small></small>';
+      d.querySelector('b').textContent = (c.speaker === 'narrator' ? 'Narrator' : c.speaker[0].toUpperCase() + c.speaker.slice(1)) + ':';
+      d.querySelector('span').textContent = c.text;
+      d.querySelector('small').textContent = `[${name}] ${c.en || ''}`;
+      $('#script').appendChild(d);
+    }
+  }
+}
+
+$('#go').onclick = async () => {
+  $('#err').textContent = '';
+  $('#go').disabled = true;
+  try {
+    const ep = await api('/api/episodes', { method: 'POST', body: { language: $('#lang').value, subject: $('#subj').value, age: $('#age').value, topic: $('#topic').value, note: $('#note').value, channel: 'studio' } });
+    const es = new EventSource(`/api/episodes/${ep.id}/events`);
+    es.onmessage = (m) => {
+      const p = JSON.parse(m.data);
+      $('#bar').style.width = p.progress + '%';
+      $('#msg').textContent = p.message;
+      if (p.stage === 'ready') { es.close(); $('#go').disabled = false; showEp(ep.id); lib(); }
+      if (p.stage === 'failed') { es.close(); $('#go').disabled = false; $('#err').textContent = p.message; }
+    };
+  } catch (e) { $('#err').textContent = e.message; $('#go').disabled = false; }
+};
+
+$('#ring').onclick = async () => {
+  $('#ringMsg').textContent = '';
+  try { await api('/api/call/episode', { method: 'POST', body: { phone: $('#phone').value, episodeId: current.id } }); $('#ringMsg').style.color = 'var(--leaf-ink)'; $('#ringMsg').textContent = 'Ringing now.'; }
+  catch (e) { $('#ringMsg').style.color = ''; $('#ringMsg').textContent = e.message; }
+};
+lib();
+</script>
+</body>
+</html>

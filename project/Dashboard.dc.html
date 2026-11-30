@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tori learning dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3B348A}a:hover{color:#1E1B4B}
+</style>
+</helmet>
+<div style="min-height:900px;box-sizing:border-box;background:#F6F5FD;font-family:'Inter',sans-serif;color:#1E1B4B;display:flex;flex-wrap:wrap">
+<div style="flex:1 1 220px;max-width:240px;background:#1E1B4B;color:#fff;padding:28px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;margin-bottom:20px">tori<span style="color:#FF6B4A">.</span> <span style="font-family:'Inter',sans-serif;font-weight:500;font-size:13px;color:#C9C6F0">insights</span></div>
+<a href="Studio.dc.html" style="display:block;padding:12px 14px;border-radius:12px;color:#C9C6F0;text-decoration:none;font-size:15px">New episode</a>
+<a href="#" style="display:block;padding:12px 14px;border-radius:12px;color:#C9C6F0;text-decoration:none;font-size:15px">Episode library</a>
+<a href="#" style="display:block;padding:12px 14px;border-radius:12px;background:#3B348A;color:#fff;text-decoration:none;font-weight:600;font-size:15px">Dashboard</a>
+</div>
+<div style="flex:999 1 560px;min-width:0;padding:36px 40px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div>
+<div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:34px;line-height:1.1">What kids want, and where they get stuck</div>
+<div style="font-size:15px;color:#5B5785;margin-top:6px">Every web tap and phone keypress lands here. Numbers fill in as calls come in.</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #E4E2F3;background:#fff;font-family:'Inter',sans-serif;font-size:14px;color:#1E1B4B">All states</button>
+<button style="height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #E4E2F3;background:#fff;font-family:'Inter',sans-serif;font-size:14px;color:#1E1B4B">Web and call</button>
+<button style="height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #E4E2F3;background:#fff;font-family:'Inter',sans-serif;font-size:14px;color:#1E1B4B">Girls and boys</button>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px">
+<div style="background:#fff;border-radius:16px;padding:18px"><div style="font-size:13px;color:#5B5785">Kids reached</div><div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:34px;margin-top:4px">[LIVE]</div><div style="font-size:13px;color:#5B5785">unique callers + web</div></div>
+<div style="background:#fff;border-radius:16px;padding:18px"><div style="font-size:13px;color:#5B5785">On a basic phone</div><div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:34px;margin-top:4px">[LIVE]</div><div style="font-size:13px;color:#5B5785">share with no smartphone</div></div>
+<div style="background:#fff;border-radius:16px;padding:18px"><div style="font-size:13px;color:#5B5785">Girls</div><div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:34px;margin-top:4px">[LIVE]</div><div style="font-size:13px;color:#5B5785">self-reported on first call</div></div>
+<div style="background:#fff;border-radius:16px;padding:18px"><div style="font-size:13px;color:#5B5785">Answers logged</div><div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:34px;margin-top:4px">[LIVE]</div><div style="font-size:13px;color:#5B5785">taps and keypresses</div></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px">
+<div style="flex:1 1 320px;background:#fff;border-radius:16px;padding:22px;box-sizing:border-box">
+<div style="font-weight:600;font-size:16px">Demand: what kids ask for</div>
+<div style="font-size:13px;color:#5B5785;margin-top:2px">Topics requested by voice, keypad or search</div>
+<div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;font-size:14px">
+<div><div style="display:flex;justify-content:space-between"><span>Numbers</span><span style="color:#5B5785">[count]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#FF6B4A"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Reading</span><span style="color:#5B5785">[count]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#FF6B4A"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Science</span><span style="color:#5B5785">[count]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#FF6B4A"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>English</span><span style="color:#5B5785">[count]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#FF6B4A"></div></div></div>
+</div>
+</div>
+<div style="flex:1 1 320px;background:#fff;border-radius:16px;padding:22px;box-sizing:border-box">
+<div style="font-weight:600;font-size:16px">Gaps: where they get stuck</div>
+<div style="font-size:13px;color:#5B5785;margin-top:2px">Share of first answers that were wrong, by skill</div>
+<div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;font-size:14px">
+<div><div style="display:flex;justify-content:space-between"><span>Subtraction with money</span><span style="color:#5B5785">[%]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#3B348A"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Fractions</span><span style="color:#5B5785">[%]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#3B348A"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Letter sounds</span><span style="color:#5B5785">[%]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#3B348A"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Telling time</span><span style="color:#5B5785">[%]</span></div><div style="height:12px;border-radius:999px;background:#F0EEF9;margin-top:6px"><div style="width:0%;height:100%;border-radius:999px;background:#3B348A"></div></div></div>
+</div>
+</div>
+</div>
+
+<div style="margin-top:16px;background:#1E1B4B;color:#fff;border-radius:16px;padding:22px;display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+<div style="flex:1 1 360px">
+<div style="font-size:13px;font-weight:600;color:#FFC93C;letter-spacing:0.5px">INSIGHT CARD</div>
+<div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;line-height:1.2;margin-top:6px">Most common wrong answer tells you why kids miss it</div>
+<div style="font-size:15px;color:#C9C6F0;margin-top:6px">Example: picking ₦250 instead of ₦150 points to borrowing across tens, not careless counting. Tori suggests the next episode to fix it.</div>
+</div>
+<button style="height:48px;padding:0 18px;border-radius:12px;border:none;background:#FFC93C;font-family:'Inter',sans-serif;font-weight:600;font-size:15px;color:#1E1B4B">Make a fix-it episode</button>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

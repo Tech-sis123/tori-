@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tori dashboard</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+body { background: var(--mist); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.wrap { display: flex; flex-wrap: wrap; min-height: 100vh; }
+nav { flex: 1 1 220px; max-width: 240px; background: var(--navy); color: #fff; padding: 28px 18px; display: flex; flex-direction: column; gap: 6px; }
+nav .logo { color: #fff; margin-bottom: 22px; }
+nav .logo small { font-family: system-ui; font-size: 13px; font-weight: 500; color: #C9C6F0; }
+nav a.nv { color: #C9C6F0; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-size: 15px; }
+nav a.nv.on { background: var(--navy-2); color: #fff; font-weight: 600; }
+main { flex: 999 1 560px; min-width: 0; padding: 34px 36px; }
+h1 { font-family: var(--display); font-size: 34px; margin: 0; line-height: 1.1; }
+.lead { color: var(--ink-2); margin: 6px 0 22px; display: flex; align-items: center; gap: 8px; }
+.live { width: 10px; height: 10px; border-radius: 50%; background: var(--leaf); animation: pulse 1.6s infinite; box-shadow: 0 0 0 0 rgba(31,164,99,.5); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.kpi { background: #fff; border-radius: 18px; padding: 18px; }
+.kpi div { font-size: 13px; color: var(--ink-2); }
+.kpi b { display: block; font-family: var(--display); font-size: 38px; line-height: 1.1; margin-top: 4px; transition: color .3s; }
+.kpi b.bump { color: var(--coral); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+.panel { background: #fff; border-radius: 18px; padding: 20px; }
+.panel h2 { font-size: 16px; margin: 0; }
+.panel p.s { font-size: 13px; color: var(--ink-2); margin: 2px 0 14px; }
+.row { margin-bottom: 12px; font-size: 14px; }
+.row .t { display: flex; justify-content: space-between; gap: 10px; }
+.row .t span:last-child { color: var(--ink-2); white-space: nowrap; }
+.row .b { height: 12px; border-radius: 999px; background: var(--mist); margin-top: 6px; overflow: hidden; }
+.row .b i { display: block; height: 100%; border-radius: 999px; transition: width .6s ease; }
+.row small { color: var(--coral-ink); display: block; margin-top: 4px; }
+.empty { color: var(--ink-2); font-size: 14px; padding: 10px 0; }
+.feed { display: grid; gap: 8px; max-height: 360px; overflow: auto; }
+.feed div { font-size: 14px; padding: 10px 12px; border-radius: 12px; background: var(--mist); display: flex; gap: 10px; align-items: center; animation: pop .35s ease; }
+.tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.t-call { background: var(--sun-bg); color: var(--sun-ink); } .t-web { background: var(--sky-bg); color: var(--sky-ink); } .t-studio { background: var(--leaf-bg); color: var(--leaf-ink); }
+.ok { color: var(--leaf-ink); font-weight: 700; } .no { color: #B23A1E; font-weight: 700; }
+.ring { background: var(--navy); color: #fff; border-radius: 18px; padding: 20px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.ring h2 { font-family: var(--display); font-size: 24px; margin: 0; flex: 1 1 260px; }
+.ring input { height: 50px; border-radius: 12px; border: none; padding: 0 14px; font-size: 16px; flex: 1 1 200px; }
+.split { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--mist); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<a class="logo" href="/">tori<b>.</b> <small>insights</small></a>
+<a class="nv" href="/studio">Make an episode</a>
+<a class="nv on" href="/dashboard">Dashboard</a>
+<a class="nv" href="/">Kids' app</a>
+</nav>
+<main>
+<h1>What kids want, and where they get stuck</h1>
+<p class="lead"><span class="live"></span>Live. Every web tap and phone keypress lands here as it happens.</p>
+
+<div class="kpis">
+<div class="kpi"><div>Stories requested</div><b id="k-req">0</b></div>
+<div class="kpi"><div>From a phone call</div><b id="k-call">0</b></div>
+<div class="kpi"><div>Answers given</div><b id="k-ans">0</b></div>
+<div class="kpi"><div>Right first time</div><b id="k-rate">-</b></div>
+</div>
+
+<div class="ring">
+<h2>Ring a judge's phone</h2>
+<input id="phone" placeholder="+234 801 234 5678" inputmode="tel" aria-label="Phone number">
+<button class="btn sun" id="ring">Call now</button>
+<div id="ringMsg" style="flex-basis:100%;font-size:14px;color:#C9C6F0"></div>
+</div>
+
+<div class="grid">
+<div class="panel"><h2>Demand: what kids ask for</h2><p class="s">Topics from voice, keypad and typing</p><div id="topics"></div></div>
+<div class="panel"><h2>Gaps: where they get stuck</h2><p class="s">Share of answers that were wrong, by skill, with the most common misunderstanding</p><div id="gaps"></div></div>
+<div class="panel"><h2>Languages</h2><p class="s">Which language kids chose</p><div id="langs"></div></div>
+<div class="panel"><h2>Live feed</h2><p class="s">Newest first</p><div class="feed" id="feed"></div></div>
+</div>
+</main>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const LN = { en: 'English', yo: 'Yorùbá', ig: 'Igbo', ha: 'Hausa' };
+const SN = { math: 'Maths', english: 'English', science: 'Science' };
+const LC = { en: '#4C8DF6', yo: '#FF6B4A', ig: '#1FA463', ha: '#FFC93C' };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let last = {};
+function setK(id, v) { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 700); } }
+
+function render(s) {
+  setK('#k-req', s.totals.requests);
+  setK('#k-call', s.totals.calls);
+  setK('#k-ans', s.totals.answers);
+  setK('#k-rate', s.totals.answers ? Math.round((s.totals.correct / s.totals.answers) * 100) + '%' : '-');
+
+  const max = Math.max(1, ...s.topics.map((t) => t.count));
+  $('#topics').innerHTML = s.topics.length ? s.topics.map((t) => `<div class="row"><div class="t"><span>${esc(t.topic)} <small style="display:inline;color:var(--ink-2)">${esc(SN[t.subject] || '')}</small></span><span>${t.count}</span></div><div class="b"><i style="width:${(t.count / max) * 100}%;background:var(--coral)"></i></div></div>`).join('') : '<div class="empty">No requests yet. Make a story or ring a phone.</div>';
+
+  $('#gaps').innerHTML = s.gaps.length ? s.gaps.map((g) => `<div class="row"><div class="t"><span>${esc(g.skill)}</span><span>${Math.round(g.wrongRate * 100)}% wrong · ${g.attempts} tries</span></div><div class="b"><i style="width:${g.wrongRate * 100}%;background:var(--navy-2)"></i></div>${g.topMisconception ? `<small>Most common mix-up: ${esc(g.topMisconception[0])}</small>` : ''}</div>`).join('') : '<div class="empty">No answers yet.</div>';
+
+  const total = Object.values(s.byLanguage).reduce((a, b) => a + b, 0);
+  $('#langs').innerHTML = total ? `<div class="split">${Object.entries(s.byLanguage).map(([k, v]) => `<i style="width:${(v / total) * 100}%;background:${LC[k] || '#999'}"></i>`).join('')}</div><div class="legend">${Object.entries(s.byLanguage).map(([k, v]) => `<span><i style="background:${LC[k] || '#999'}"></i>${LN[k] || k} ${v}</span>`).join('')}</div>` : '<div class="empty">No requests yet.</div>';
+
+  $('#feed').innerHTML = s.recent.length ? s.recent.map((e) => {
+    const ch = e.channel === 'call' ? 'call' : e.channel === 'studio' ? 'studio' : 'web';
+    const tag = `<span class="tag t-${ch}">${ch === 'call' ? 'Phone' : ch === 'studio' ? 'Teacher' : 'Web'}</span>`;
+    if (e.type === 'request') return `<div>${tag}<span>Asked for <b>${esc(e.topicAsked || 'a surprise')}</b> in ${LN[e.language] || ''} · ${SN[e.subject] || ''}</span></div>`;
+    return `<div>${tag}<span>Q${e.question} on ${esc(e.skill)}: <span class="${e.correct ? 'ok' : 'no'}">${e.correct ? 'right' : 'wrong (' + esc(e.picked) + ')'}</span></span></div>`;
+  }).join('') : '<div class="empty">Waiting for the first child...</div>';
+}
+
+const es = new EventSource('/api/stats/stream');
+es.onmessage = (m) => render(JSON.parse(m.data));
+
+$('#ring').onclick = async () => {
+  $('#ringMsg').textContent = '';
+  try {
+    const r = await fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: $('#phone').value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    $('#ringMsg').textContent = 'Ringing. Pick a language, pick a subject, then say what you want to learn.';
+  } catch (e) { $('#ringMsg').textContent = e.message; }
+};
+</script>
+</body>
+</html>

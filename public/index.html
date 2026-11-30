@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E1B4B">
+<title>Tori: stories you play</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+body { background: var(--mist); }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #fff; position: relative; overflow-x: hidden; }
+@media (min-width: 900px) { .app { max-width: 1100px; } .home-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; } }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 0; }
+.stars { display: flex; align-items: center; gap: 6px; background: var(--sun-bg); color: var(--sun-ink); border-radius: 999px; padding: 7px 14px; font-weight: 700; }
+.screen { padding: 0 22px 40px; }
+.hello { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.05; margin: 18px 0 4px; }
+.sub { color: var(--ink-2); font-size: 18px; margin: 0; }
+.langs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+.ask { display: flex; align-items: center; gap: 10px; border: 3px solid var(--navy); border-radius: 22px; padding: 6px 6px 6px 18px; margin-top: 18px; background: #fff; }
+.ask input { flex: 1; border: none; outline: none; font-size: 18px; min-width: 0; height: 52px; background: transparent; }
+.mic { width: 56px; height: 56px; border-radius: 16px; border: none; background: var(--coral); display: grid; place-items: center; flex: none; }
+.mic.rec { animation: pulse 1.2s infinite; background: #B23A1E; }
+.mic-hint { font-size: 14px; color: var(--ink-2); margin: 6px 4px 0; min-height: 1.3em; }
+.worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.world { border: 3px solid transparent; border-radius: 22px; padding: 14px 12px; height: 112px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; transition: transform .15s; }
+.world:hover { transform: translateY(-3px) rotate(-1deg); }
+.world big { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; }
+.world span { font-weight: 700; font-size: 16px; }
+.world[aria-pressed="true"] { border-color: var(--navy); transform: scale(1.03); }
+.w-math { background: var(--coral-bg); color: var(--coral-ink); }
+.w-english { background: var(--leaf-bg); color: var(--leaf-ink); }
+.w-science { background: var(--sky-bg); color: var(--sky-ink); }
+.ages { display: flex; gap: 8px; margin-top: 14px; align-items: center; color: var(--ink-2); font-size: 15px; }
+.make { width: 100%; margin-top: 18px; font-size: 20px; min-height: 64px; }
+.hero { background: var(--navy); color: #fff; border-radius: 30px; padding: 22px; position: relative; overflow: hidden; min-height: 230px; margin-top: 18px; }
+.hero h3 { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.1; margin: 6px 0; max-width: 60%; }
+.hero p { color: #C9C6F0; margin: 0; max-width: 58%; }
+.hero .kicker { color: var(--sun); font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+.hero svg.ada { position: absolute; right: -8px; bottom: -6px; animation: bob 3s ease-in-out infinite; }
+.section-t { font-family: var(--display); font-weight: 700; font-size: 22px; margin: 26px 0 10px; }
+.lib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lib a { text-decoration: none; color: inherit; border-radius: 20px; overflow: hidden; background: var(--mist); display: block; }
+.lib video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: var(--navy); }
+.lib div { padding: 10px 12px 12px; }
+.lib b { display: block; font-size: 16px; line-height: 1.2; }
+.lib small { color: var(--ink-2); }
+.phone-card { background: var(--sun-bg); border-radius: 24px; padding: 18px; margin-top: 18px; }
+.phone-card h4 { font-family: var(--display); font-size: 21px; margin: 0 0 4px; }
+.phone-card p { margin: 0 0 12px; color: var(--sun-ink); }
+.phone-row { display: flex; gap: 8px; }
+.phone-row input { flex: 1; min-width: 0; height: 56px; border-radius: 16px; border: 2px solid #E8C873; padding: 0 14px; font-size: 17px; background: #fff; }
+
+/* cooking */
+.cook { text-align: center; padding-top: 40px; }
+.pot { width: 220px; height: 220px; margin: 0 auto; position: relative; }
+.pot svg { animation: wiggle 1.4s ease-in-out infinite; }
+.steam span { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--line); top: 30px; animation: rise 2s linear infinite; }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(-80px) scale(1.4); opacity: 0 } }
+.cook h2 { font-family: var(--display); font-size: 34px; margin: 18px 0 4px; }
+.bar { height: 18px; border-radius: 999px; background: var(--mist); overflow: hidden; margin: 22px 0 10px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--leaf), #4FD18B); border-radius: 999px; transition: width .6s ease; }
+.steps { list-style: none; padding: 0; margin: 18px 0 0; text-align: left; display: grid; gap: 10px; }
+.steps li { display: flex; align-items: center; gap: 12px; font-size: 17px; color: var(--ink-2); padding: 12px 14px; border-radius: 16px; background: var(--mist); }
+.steps li.on { color: var(--navy); background: var(--sun-bg); font-weight: 700; }
+.steps li.done { color: var(--leaf-ink); background: var(--leaf-bg); }
+.steps li i { width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; flex: none; }
+.tip { margin-top: 20px; font-size: 16px; color: var(--ink-2); min-height: 3em; }
+
+/* player */
+.stage { position: relative; background: #000; border-radius: 24px; overflow: hidden; margin-top: 16px; aspect-ratio: 16/9; }
+.stage video { width: 100%; height: 100%; display: block; }
+.quiz { position: absolute; inset: 0; background: rgba(30,27,75,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 14px; animation: pop .35s ease; }
+.quiz h3 { color: #fff; font-family: var(--read); font-size: clamp(18px, 4vw, 30px); text-align: center; margin: 0; }
+.opts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.opt { min-width: 110px; min-height: 76px; border-radius: 22px; border: none; background: #fff; color: var(--navy); font-weight: 700; font-size: clamp(18px, 4vw, 28px); padding: 10px 18px; box-shadow: 0 6px 0 #C9C6F0; position: relative; animation: pop .4s ease backwards; }
+.opt:nth-child(2) { animation-delay: .08s } .opt:nth-child(3) { animation-delay: .16s }
+.opt em { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; border-radius: 50%; background: var(--coral); color: #fff; font-style: normal; font-size: 16px; display: grid; place-items: center; }
+.opt.right { background: var(--leaf); color: #fff; box-shadow: 0 6px 0 #0D5631; }
+.opt.wrong { background: var(--coral); color: #fff; animation: shake .4s; }
+.tapplay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(30,27,75,.5); border: none; }
+.tapplay span { width: 96px; height: 96px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; animation: pulse 1.6s infinite; }
+.ptitle { font-family: var(--display); font-weight: 800; font-size: 28px; margin: 18px 0 2px; line-height: 1.1; }
+.pmeta { color: var(--ink-2); }
+.capt { margin-top: 14px; background: var(--mist); border-radius: 20px; padding: 14px 16px; font-size: 17px; line-height: 1.5; min-height: 64px; }
+.capt small { display: block; color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+.dots { display: flex; gap: 6px; margin-top: 12px; }
+.dots i { flex: 1; height: 8px; border-radius: 999px; background: var(--line); }
+.dots i.on { background: var(--leaf); }
+
+/* reward */
+.reward { background: var(--navy); color: #fff; min-height: 100vh; text-align: center; padding: 60px 22px 40px; }
+.reward h2 { font-family: var(--display); font-weight: 800; font-size: 42px; line-height: 1.05; margin: 18px 0 8px; }
+.reward p { color: #C9C6F0; font-size: 18px; }
+.bigstars { display: flex; justify-content: center; gap: 8px; align-items: flex-end; }
+.bigstars svg { animation: pop .5s ease backwards; }
+.bigstars svg:nth-child(2) { animation-delay: .15s } .bigstars svg:nth-child(3) { animation-delay: .3s }
+.prize { background: #fff; color: var(--navy); border-radius: 26px; padding: 18px; margin: 26px auto 0; max-width: 420px; text-align: left; display: flex; gap: 14px; align-items: center; }
+.prize .ico { width: 76px; height: 76px; border-radius: 20px; background: var(--coral-bg); display: grid; place-items: center; flex: none; font-size: 40px; }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+
+<!-- HOME -->
+<section id="home">
+<header class="top">
+<a class="logo" href="/">tori<b>.</b></a>
+<div class="stars" aria-label="Your stars"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFB800" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5-6.2 3.5 1.3-7L2 9.4l7-.9z"/></svg><span id="starCount">0</span></div>
+</header>
+<div class="screen home-grid">
+<div>
+<h1 class="hello" id="hello">Hello, superstar!</h1>
+<p class="sub">What do you want to learn today?</p>
+<div class="langs" role="group" aria-label="Language" id="langs"></div>
+<div class="ask">
+<label for="topic" class="sr">What do you want to learn?</label>
+<input id="topic" placeholder="fractions, why it rains, letter B..." autocomplete="off">
+<button class="mic" id="mic" aria-label="Say it out loud"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+</div>
+<p class="mic-hint" id="micHint">Tap the red button and talk in your language.</p>
+<div class="worlds" role="group" aria-label="Subject">
+<button class="world w-math" data-subject="math" aria-pressed="true"><big>1 2 3</big><span>Maths</span></button>
+<button class="world w-english" data-subject="english" aria-pressed="false"><big>a b c</big><span>English</span></button>
+<button class="world w-science" data-subject="science" aria-pressed="false"><svg width="34" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/><path d="M9 21l1-2M14 21l1-2"/></svg><span>Science</span></button>
+</div>
+<div class="ages" role="group" aria-label="Age">I am
+<button class="chip" data-age="3-5" aria-pressed="false">3 to 5</button>
+<button class="chip" data-age="6-9" aria-pressed="true">6 to 9</button>
+</div>
+<button class="btn sun make" id="make">Make my story</button>
+<p class="err" id="homeErr"></p>
+</div>
+<div>
+<div class="hero">
+<div class="kicker">NEW EVERY DAY</div>
+<h3>Ada, Tunde, Mama and Baba</h3>
+<p>Tell Tori what you want to learn. It makes a story where you help them win.</p>
+<svg class="ada" width="160" height="200" viewBox="0 0 150 190" aria-hidden="true"><circle cx="75" cy="205" r="80" fill="#FF6B4A"/><path d="M40 190c0-30 15-48 35-48s35 18 35 48z" fill="#FFC93C"/><circle cx="75" cy="92" r="40" fill="#8A5A3B"/><path d="M36 84c0-26 18-42 39-42s39 16 39 42c-8-14-22-20-39-20s-31 6-39 20z" fill="#22140C"/><circle cx="40" cy="58" r="13" fill="#22140C"/><circle cx="110" cy="58" r="13" fill="#22140C"/><path d="M56 96q6-8 12 0M82 96q6-8 12 0" stroke="#22140C" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 112q13 12 26 0z" fill="#5A1A10"/></svg>
+</div>
+<div class="phone-card">
+<h4>No smartphone? Tori calls you.</h4>
+<p>Any phone works. Pick a number on the keypad to help Ada.</p>
+<div class="phone-row"><label for="phone" class="sr">Phone number</label><input id="phone" inputmode="tel" placeholder="+234 801 234 5678"><button class="btn" id="callMe">Call me</button></div>
+<p class="err" id="callErr"></p>
+</div>
+<h2 class="section-t">Stories other kids made</h2>
+<div class="lib" id="lib"></div>
+</div>
+</div>
+</section>
+
+<!-- COOKING -->
+<section id="cooking" class="hidden">
+<div class="screen cook">
+<div class="pot">
+<div class="steam"><span style="left:70px"></span><span style="left:105px;animation-delay:.6s"></span><span style="left:140px;animation-delay:1.2s"></span></div>
+<svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true"><rect x="40" y="90" width="140" height="100" rx="30" fill="#FF6B4A"/><rect x="30" y="80" width="160" height="24" rx="12" fill="#B23A1E"/><rect x="14" y="110" width="30" height="16" rx="8" fill="#B23A1E"/><rect x="176" y="110" width="30" height="16" rx="8" fill="#B23A1E"/><circle cx="110" cy="140" r="16" fill="#FFC93C"/></svg>
+</div>
+<h2>Your story is cooking</h2>
+<p class="sub" id="cookMsg">Getting the pot ready</p>
+<div class="bar"><i id="cookBar"></i></div>
+<ul class="steps">
+<li id="st-writing"><i>1</i>Writing the story</li>
+<li id="st-voicing"><i>2</i>Recording the voices</li>
+<li id="st-filming"><i>3</i>Filming the scenes</li>
+</ul>
+<p class="tip" id="tip"></p>
+<p class="err" id="cookErr"></p>
+</div>
+</section>
+
+<!-- PLAYER -->
+<section id="player" class="hidden">
+<header class="top"><a class="logo" href="/">tori<b>.</b></a><button class="chip" id="showEn" aria-pressed="false">Show English</button></header>
+<div class="screen">
+<div class="stage" id="stage">
+<video id="video" playsinline preload="auto"></video>
+<button class="tapplay" id="tapPlay" aria-label="Play"><span><svg width="40" height="40" viewBox="0 0 24 24" fill="#1E1B4B" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></button>
+<div class="quiz hidden" id="quiz"><h3 id="qText"></h3><div class="opts" id="qOpts"></div></div>
+</div>
+<div class="dots" id="dots"></div>
+<h1 class="ptitle" id="pTitle"></h1>
+<div class="pmeta" id="pMeta"></div>
+<div class="capt" id="capt">Press play and enjoy.</div>
+</div>
+</section>
+
+<!-- REWARD -->
+<section id="reward" class="hidden reward">
+<div class="bigstars" id="bigStars"></div>
+<h2 id="rTitle">You did it!</h2>
+<p id="rText"></p>
+<div class="prize"><div class="ico" id="prizeIco"></div><div><div style="font-size:13px;font-weight:700;color:var(--ink-2)">NEW FOR ADA'S SHOP</div><div style="font-family:var(--display);font-weight:700;font-size:22px" id="prizeName"></div></div></div>
+<div style="max-width:420px;margin:28px auto 0;display:grid;gap:12px">
+<button class="btn sun" id="again">Make another story</button>
+<button class="btn ghost" id="replay">Watch again</button>
+</div>
+</section>
+
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
