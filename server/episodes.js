@@ -134,10 +134,11 @@ async function run(ep, { note }) {
     progress(ep, 'voicing', 22 + (done / allShots.length) * 28, `Recording the voices (${done}/${allShots.length})`);
   });
 
-  // 3. Draw + film every shot (3 ffmpeg jobs at a time)
+  // 3. Draw + film every shot. One ffmpeg job at a time by default so small servers (Render free,
+  //    512 MB) don't run out of memory. Set FILM_JOBS=3 on a bigger machine for faster videos.
   const meta = { ...story, subjectName: ep.subjectName, languageName: ep.languageName };
   let filmed = 0;
-  await pool(allShots, 3, async (s, i) => {
+  await pool(allShots, Math.max(1, Number(process.env.FILM_JOBS || 1)), async (s, i) => {
     const png = path.join(dir, `shot${i}.png`);
     const mp4 = path.join(dir, `shot${i}.mp4`);
     let svg;

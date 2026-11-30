@@ -149,13 +149,14 @@ async function shot(png, audio, out, minSeconds = 2.5) {
   const inputs = ['-y', '-loop', '1', '-framerate', String(FPS), '-i', png];
   if (audio && fs.existsSync(audio)) inputs.push('-i', audio);
   else inputs.push('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono');
-  const zoom = `scale=${W * 2}:-2,zoompan=z='min(1+0.0009*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS}`;
+  const zoom = `scale=${Math.round(W * 1.25)}:-2,zoompan=z='min(1+0.0009*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS}`;
   await run('ffmpeg', [
     ...inputs,
     '-filter_complex', `[0:v]${zoom},format=yuv420p[v];[1:a]aresample=44100,apad[a]`,
     '-map', '[v]', '-map', '[a]',
     '-t', dur.toFixed(2),
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-r', String(FPS),
+    '-threads', String(process.env.FFMPEG_THREADS || 2),
     '-c:a', 'aac', '-b:a', '96k', '-ac', '1', '-ar', '44100',
     out,
   ]);
